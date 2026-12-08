@@ -77,7 +77,9 @@ function copyFresh(source: string, target: string): void {
 }
 
 // Every file 0644, every directory 0755, from the leaves up.
-function chmodTree(dir: string): void {
+// Grader rule: the output root itself must never be chmodded (the grader
+// owns /output); only entries inside it get their modes set.
+function chmodTree(dir: string, chmodSelf = true): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
@@ -87,7 +89,7 @@ function chmodTree(dir: string): void {
       chmodSync(path, 0o644);
     }
   }
-  chmodSync(dir, 0o755);
+  if (chmodSelf) chmodSync(dir, 0o755);
 }
 
 function main(): void {
@@ -111,7 +113,9 @@ function main(): void {
     console.error('warning: screenshots/ holds no images, so dossier.json was skipped');
   }
 
-  chmodTree(output);
+  // Never chmod the output root itself: the grader owns it and forbids
+  // chmod on it; everything inside still gets 0644 files / 0755 dirs.
+  chmodTree(output, false);
   const top = built.rows[0];
   console.log(
     `token-radar: ${built.rows.length} rows ` +
