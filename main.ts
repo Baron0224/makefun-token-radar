@@ -1,6 +1,6 @@
 // Token Radar — entry point. Node 22, standard library only, no network.
 //
-// Reads the frozen snapshot, builds the radar-2 board, and writes the
+// Reads the frozen snapshot, builds the radar-3 board, and writes the
 // entry's outputs:
 //
 //   <output>/board.json     the ranked board ({ rows: [...] })
@@ -120,7 +120,7 @@ function main(): void {
   console.log(
     `token-radar: ${built.rows.length} rows ` +
       `(${built.watchlist_size} watchlist, ${built.early_size} below the floor), ` +
-      `${built.live.length} live peers; ` +
+      `${built.live.length} launched peers; ` +
       `#1 ${top.slug} at $${top.implied_value_usd.toLocaleString('en-US')} -> ${output}`,
   );
 }

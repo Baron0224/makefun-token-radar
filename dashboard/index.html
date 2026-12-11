@@ -9,18 +9,21 @@
 <body>
 <header class="masthead">
   <div class="masthead-text">
-    <p class="kicker">make.fun &middot; token-radar-01 &middot; model radar-2</p>
+    <p class="kicker">make.fun &middot; token-radar-01 &middot; model radar-3, category-anchored</p>
     <h1>Token Radar</h1>
     <p class="lede">Every protocol in the snapshot that records no token, ranked by what its
-    token would be worth if the record stayed as it is. An implied value is the
-    entry&rsquo;s own claim &mdash; never a price, never a launch prediction.</p>
+    token would be worth if the record stayed as it is. The base multiple is measured
+    from launched peers in the same category, not chosen &mdash; and every value carries
+    the interval the model&rsquo;s own leave-one-out test says it deserves.</p>
   </div>
   <dl class="stats" id="stats"></dl>
 </header>
 
+<section class="model-strip" id="model-strip" aria-label="The model at a glance"></section>
+
 <nav class="tabs" aria-label="Views">
   <button type="button" id="tab-board" class="tab active">Pre-token board</button>
-  <button type="button" id="tab-live" class="tab">Live-token peers</button>
+  <button type="button" id="tab-live" class="tab">Launched peers &middot; validation set</button>
 </nav>
 
 <section class="controls" id="controls" aria-label="Board controls">
@@ -48,21 +51,26 @@
           <th data-sort="tvl_usd" class="num">TVL</th>
           <th data-sort="change_7d" class="num">7d</th>
           <th data-sort="age_days" class="num">Age</th>
-          <th data-sort="chains" class="num">Chains</th>
-          <th data-sort="implied_value_usd" class="num">Implied value</th>
+          <th data-sort="anchor_weight" class="num">Anchor</th>
+          <th data-sort="implied_value_usd" class="num">Implied value, with interval</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
     </table>
-    <p class="hint">Click a row for its detail view: the value broken down, the farm plan,
-    and live-token peers in the same category. Click a column header to sort.</p>
+    <p class="hint">Anchor is the share of a row&rsquo;s base multiple that comes from its own
+    category&rsquo;s launched peers, n/(n+8); the rest is the all-category median. The bar under
+    each implied value is its leave-one-out interval on a log scale, shared across the board.
+    Click a row for its detail view, a column header to sort.</p>
   </section>
 
-  <section id="detail" hidden aria-label="Protocol detail"></section>
+  <section id="detail" class="detail" hidden aria-label="Protocol detail"></section>
 
   <section id="live-view" hidden>
-    <p class="lede">Sixty launched tokens with a market cap, largest first &mdash; the yardstick
-    a pre-token protocol is measured against. Centralised exchanges are excluded.</p>
+    <p class="lede">The validation set: every protocol in the snapshot with a recorded market
+    cap, centralised exchanges excluded, largest first. These already trade, so they are
+    never ranked &mdash; they are the yardstick. Each category&rsquo;s base multiple is the
+    median of its peers&rsquo; market-cap-to-TVL ratios below, and the leave-one-out test
+    grades the model on exactly these rows.</p>
     <table id="live-table">
       <thead>
         <tr>
@@ -70,7 +78,8 @@
           <th>Protocol</th>
           <th>Category</th>
           <th class="num">TVL</th>
-          <th class="num">Market cap</th>
+          <th class="num">Market cap (real)</th>
+          <th class="num">Mcap / TVL</th>
         </tr>
       </thead>
       <tbody id="live-rows"></tbody>
@@ -79,15 +88,7 @@
 
   <section class="model" id="model" aria-label="The model">
     <h2>How the implied value is worked out</h2>
-    <p class="formula">implied = round( TVL &times; 0.25 &times; (1 + clamp(change<sub>7d</sub>, &minus;60, 120) &divide; 100 &times; 0.5) &times; (0.6 + min(age, 1095) &divide; 1095 &times; 0.4) &times; (1 + 0.02 &times; min(chains &minus; 1, 9)) )</p>
-    <ul>
-      <li><strong>Base, &times;0.25.</strong> A protocol that records no token is worth a quarter of its TVL &mdash; the starting claim, before anything else moves it.</li>
-      <li><strong>Growth.</strong> The seven-day TVL change, clamped to &minus;60% &hellip; +120%, moves the value by half its size: a protocol growing 40% in a week is worth 20% more.</li>
-      <li><strong>Maturity.</strong> Age runs from 0.6 for a protocol tracked less than a day to 1.0 at three years (1,095 days). A protocol with no listed date counts as zero days old &mdash; no credit for age the record cannot see.</li>
-      <li><strong>Breadth.</strong> Each chain beyond the first adds 2%, up to nine extra chains: a protocol live on ten chains is worth 18% more than the same TVL on one.</li>
-      <li><strong>What counts.</strong> Only snapshot figures go in: TVL, seven-day change, listed date, chain count. No name is ever hardcoded into the ranking, and a null seven-day change counts as no change.</li>
-      <li><strong>Who is ranked.</strong> Protocols that record no token (both CoinGecko id and ticker null) and are not a wrapped, staked or bridged product of a token that already trades: no Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking, Restaked BTC or CEX category, no versioned name, no whole word wrapped, staked or staking, no exchange&rsquo;s name at the front.</li>
-    </ul>
+    <div id="model-body"></div>
   </section>
 </main>
 
@@ -98,7 +99,8 @@
   is where the reading starts, not where it stops.</p>
   <p>A protocol on this board &ldquo;records no token&rdquo;, never &ldquo;has no token&rdquo;:
   the record is not proof, and a token may exist that DefiLlama does not carry.
-  Nothing here predicts whether or when a token is issued, or what it would trade at.</p>
+  An implied value is conditional on a launch ever happening; nothing here predicts
+  whether or when a token is issued, or what it would trade at.</p>
 </footer>
 
 <script src="../data.js"></script>
